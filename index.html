@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Mercedes-Benz Showroom 2026 — Интерактивный каталог с 3D-просмотром, системой заявок и полным модельным рядом">
+    <meta name="keywords" content="Mercedes-Benz, AMG, Maybach, EQ, 3D, автомобили, 2026">
+    <title>Mercedes-Benz Showroom 2026 — Premium Experience</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Exo+2:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-black text-gray-200">
+
+    <!-- 3D Starfield Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+                <span class="font-orbitron text-lg font-bold tracking-[0.2em] text-white">MERCEDES-BENZ</span>
+            </div>
+            <div class="hidden lg:flex items-center gap-8">
+                <a href="#models" class="nav-link">МОДЕЛИ</a>
+                <a href="#technology" class="nav-link">ТЕХНОЛОГИИ</a>
+                <a href="#experience" class="nav-link">ОПЫТ</a>
+                <a href="#purchase" class="nav-link">ПОКУПКА</a>
+            </div>
+            <button onclick="scrollToSection('purchase')" class="bg-white text-black px-6 py-2.5 rounded-full font-orbitron text-xs tracking-wider hover:scale-105 transition-transform">
+                ЗАЯВКА
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <p class="font-orbitron text-xs md:text-sm tracking-[0.4em] text-gray-500 mb-6">THE BEST OR NOTHING • EST. 1926</p>
+            <h1>Mercedes-Benz</h1>
+            <p class="text-xl md:text-2xl text-gray-400 max-w-3xl mx-auto mb-12 font-light leading-relaxed">
+                Полный каталог 2026 года. Откройте для себя электрический GLC с 39.1" MBUX Hyperscreen,
+                AMG GT с 843 л.с. и легендарный G-Class — теперь в электрическом исполнении.
+            </p>
+            <div class="flex flex-wrap gap-4 justify-center">
+                <button onclick="scrollToSection('models')" class="group bg-white text-black px-10 py-4 rounded-full font-orbitron text-sm tracking-wider hover:scale-105 transition-all duration-300 flex items-center gap-3">
+                    ИССЛЕДОВАТЬ
+                    <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                    </svg>
+                </button>
+                <button onclick="scrollToSection('technology')" class="border border-white/20 text-white px-10 py-4 rounded-full font-orbitron text-sm tracking-wider hover:bg-white/10 transition-all duration-300">
+                    ИННОВАЦИИ
+                </button>
+            </div>
+        </div>
+
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce">
+            <svg class="w-6 h-6 text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Stats Bar -->
+    <section class="relative z-10 py-16 border-y border-white/5 bg-black/50 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div class="text-center">
+                <div class="font-orbitron text-3xl md:text-4xl font-bold text-white mb-2 counter" data-target="140">0</div>
+                <div class="text-gray-500 text-sm tracking-wider">ЛЕТ ИННОВАЦИЙ</div>
+            </div>
+            <div class="text-center">
+                <div class="font-orbitron text-3xl md:text-4xl font-bold text-white mb-2 counter" data-target="25">0</div>
+                <div class="text-gray-500 text-sm tracking-wider">МОДЕЛЕЙ 2026</div>
+            </div>
+            <div class="text-center">
+                <div class="font-orbitron text-3xl md:text-4xl font-bold text-white mb-2 counter" data-target="843">0</div>
+                <div class="text-gray-500 text-sm tracking-wider">МАКС. Л.С.</div>
+            </div>
+            <div class="text-center">
+                <div class="font-orbitron text-3xl md:text-4xl font-bold text-white mb-2 counter" data-target="713">0</div>
+                <div class="text-gray-500 text-sm tracking-wider">ЗАПАС ХОДА, КМ</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Models Section -->
+    <section id="models" class="relative z-10 py-24 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <h2 class="section-title mb-4">Модельный ряд</h2>
+                <p class="text-gray-500 max-w-2xl mx-auto">Выберите категорию или откройте 3D-просмотр для детального изучения каждой модели</p>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3 mb-12 reveal">
+                <button class="filter-chip active" onclick="filterModels('all')">ВСЕ МОДЕЛИ</button>
+                <button class="filter-chip" onclick="filterModels('sedan')">СЕДАНЫ</button>
+                <button class="filter-chip" onclick="filterModels('suv')">SUV</button>
+                <button class="filter-chip" onclick="filterModels('coupe')">КУПЕ</button>
+                <button class="filter-chip" onclick="filterModels('electric')">EQ</button>
+                <button class="filter-chip" onclick="filterModels('amg')">AMG</button>
+                <button class="filter-chip" onclick="filterModels('maybach')">MAYBACH</button>
+            </div>
+
+            <div id="modelsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Generated by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Technology Section -->
+    <section id="technology" class="relative z-10 py-24 px-6 bg-gradient-to-b from-black via-blue-950/10 to-black">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div class="reveal">
+                    <p class="font-orbitron text-blue-400 text-sm tracking-[0.3em] mb-4">MB.OS & MBUX 2026</p>
+                    <h2 class="section-title mb-8">Цифровая революция</h2>
+
+                    <div class="space-y-8">
+                        <div class="glass-card rounded-2xl p-6">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center flex-shrink-0">
+                                    <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-lg mb-2">MBUX Hyperscreen 39.1"</h3>
+                                    <p class="text-gray-400 text-sm">Самый большой непрерывный экран в истории Mercedes-Benz. От стойки до стойки с Dolby Atmos и AI-ассистентом.</p>
+                                    <div class="mt-3 tech-bar">
+                                        <div class="tech-bar-fill" style="width: 100%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-6">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-green-500/20 flex items-center justify-center flex-shrink-0">
+                                    <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-lg mb-2">800-вольтовая архитектура</h3>
+                                    <p class="text-gray-400 text-sm">Ультрабыстрая зарядка. Адаптеры NACS для станций Tesla Supercharger. Запас хода до 713 км.</p>
+                                    <div class="mt-3 tech-bar">
+                                        <div class="tech-bar-fill" style="width: 85%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-6">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center flex-shrink-0">
+                                    <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-lg mb-2">MB.DRIVE AI NVIDIA</h3>
+                                    <p class="text-gray-400 text-sm">Система помощи водителю уровня 2+ с полным стеком NVIDIA AI. От парковки до пункта назначения.</p>
+                                    <div class="mt-3 tech-bar">
+                                        <div class="tech-bar-fill" style="width: 92%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative reveal">
+                    <div class="aspect-square rounded-3xl overflow-hidden border border-white/10 relative">
+                        <div class="absolute inset-0 bg-gradient-to-br from-blue-600/20 via-transparent to-purple-600/20"></div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="text-center">
+                                <div class="font-orbitron text-8xl font-bold text-white/10 mb-4">MBUX</div>
+                                <div class="text-blue-400 font-orbitron tracking-widest">HYPERSCREEN</div>
+                            </div>
+                        </div>
+                        <div class="absolute top-10 left-10 glass-card rounded-xl p-4 animate-float" style="animation-delay: 0s;">
+                            <div class="text-xs text-gray-400">AI Assistant</div>
+                            <div class="text-sm font-bold">"Hey Mercedes"</div>
+                        </div>
+                        <div class="absolute bottom-20 right-10 glass-card rounded-xl p-4 animate-float" style="animation-delay: 2s;">
+                            <div class="text-xs text-gray-400">Biometric</div>
+                            <div class="text-sm font-bold">Face ID</div>
+                        </div>
+                        <div class="absolute top-1/2 right-5 glass-card rounded-xl p-4 animate-float" style="animation-delay: 1s;">
+                            <div class="text-xs text-gray-400">Audio</div>
+                            <div class="text-sm font-bold">Dolby Atmos</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience Section -->
+    <section id="experience" class="relative z-10 py-24 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <h2 class="section-title mb-4">Премиальный опыт</h2>
+                <p class="text-gray-500">Тест-драйв у вас дома, персональный консультант и многое другое</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="glass-card rounded-3xl p-8 reveal">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500/20 to-blue-600/5 flex items-center justify-center mb-6">
+                        <svg class="w-8 h-8 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-orbitron text-xl font-bold mb-3">Test Drive at Home</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-4">
+                        Сертифицированный консультант привезёт автомобиль к вам домой или в офис.
+                        Персональная демонстрация и тест-драйв без посещения дилера.
+                    </p>
+                    <button onclick="openBookingModal('home')" class="text-blue-400 text-sm font-semibold hover:text-blue-300 transition flex items-center gap-2">
+                        ЗАПИСАТЬСЯ
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="glass-card rounded-3xl p-8 reveal">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500/20 to-purple-600/5 flex items-center justify-center mb-6">
+                        <svg class="w-8 h-8 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-orbitron text-xl font-bold mb-3">3D Конфигуратор</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-4">
+                        Полная свобода камеры в 3D-просмотре. Вращайте, приближайте, изучайте детали
+                        кузова, салона и технологий из любой точки.
+                    </p>
+                    <button onclick="scrollToSection('models')" class="text-purple-400 text-sm font-semibold hover:text-purple-300 transition flex items-center gap-2">
+                        ПОПРОБОВАТЬ
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="glass-card rounded-3xl p-8 reveal">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500/20 to-amber-600/5 flex items-center justify-center mb-6">
+                        <svg class="w-8 h-8 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-orbitron text-xl font-bold mb-3">MANUFAKTUR</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-4">
+                        Индивидуальная персонализация: 40+ эксклюзивных цветов, веганский салон
+                        с сертификацией, ручная сборка элементов.
+                    </p>
+                    <button onclick="openBookingModal('manufaktur')" class="text-amber-400 text-sm font-semibold hover:text-amber-300 transition flex items-center gap-2">
+                        УЗНАТЬ БОЛЬШЕ
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Timeline Section -->
+    <section class="relative z-10 py-24 px-6 bg-gradient-to-b from-black to-gray-950">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <h2 class="section-title mb-4">История инноваций</h2>
+                <p class="text-gray-500">140 лет совершенства</p>
+            </div>
+
+            <div class="space-y-0">
+                <div class="timeline-item reveal">
+                    <div class="glass-card rounded-xl p-6 ml-4">
+                        <div class="font-orbitron text-blue-400 text-sm mb-2">1886</div>
+                        <h3 class="font-bold text-lg mb-2">Первая машина Бенца</h3>
+                        <p class="text-gray-400 text-sm">Benz Patent-Motorwagen — начало эпохи автомобилей с ДВС.</p>
+                    </div>
+                </div>
+                <div class="timeline-item reveal">
+                    <div class="glass-card rounded-xl p-6 ml-4">
+                        <div class="font-orbitron text-blue-400 text-sm mb-2">1954</div>
+                        <h3 class="font-bold text-lg mb-2">300 SL "Gullwing"</h3>
+                        <p class="text-gray-400 text-sm">Первый серийный автомобиль с топливным впрыском и дверями "крыло чайки".</p>
+                    </div>
+                </div>
+                <div class="timeline-item reveal">
+                    <div class="glass-card rounded-xl p-6 ml-4">
+                        <div class="font-orbitron text-blue-400 text-sm mb-2">1991</div>
+                        <h3 class="font-bold text-lg mb-2">S-Class W140</h3>
+                        <p class="text-gray-400 text-sm">Двойное остекление, система стабилизации ESP, первый ключ с ИК-портом.</p>
+                    </div>
+                </div>
+                <div class="timeline-item reveal">
+                    <div class="glass-card rounded-xl p-6 ml-4">
+                        <div class="font-orbitron text-blue-400 text-sm mb-2">2013</div>
+                        <h3 class="font-bold text-lg mb-2">S-Class W222</h3>
+                        <p class="text-gray-400 text-sm">Первый массаж с функцией "горячий камень", ароматерапия, Magic Body Control.</p>
+                    </div>
+                </div>
+                <div class="timeline-item reveal">
+                    <div class="glass-card rounded-xl p-6 ml-4 border border-blue-500/30">
+                        <div class="font-orbitron text-blue-400 text-sm mb-2">2026</div>
+                        <h3 class="font-bold text-lg mb-2">MB.OS & Electric GLC</h3>
+                        <p class="text-gray-400 text-sm">39.1" Hyperscreen, NVIDIA AI, 800V архитектура, веганский салон — новая эра.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Purchase Section -->
+    <section id="purchase" class="relative z-10 py-24 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid lg:grid-cols-2 gap-16">
+                <div class="reveal">
+                    <p class="font-orbitron text-blue-400 text-sm tracking-[0.3em] mb-4">START PURCHASE ONLINE</p>
+                    <h2 class="section-title mb-8">Заявка на покупку</h2>
+                    <p class="text-gray-400 mb-8 leading-relaxed">
+                        Начните покупку онлайн за несколько шагов. Получите расчёт платежей,
+                        оценку trade-in и одобрение кредита. Дилер свяжется для финализации
+                        сделки и доставки автомобиля.
+                    </p>
+
+                    <div class="space-y-6">
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0 font-orbitron text-sm">1</div>
+                            <div>
+                                <h4 class="font-bold mb-1">Выберите конфигурацию</h4>
+                                <p class="text-gray-500 text-sm">Модель, цвет, опции и пакеты оборудования</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0 font-orbitron text-sm">2</div>
+                            <div>
+                                <h4 class="font-bold mb-1">Расчёт и кредит</h4>
+                                <p class="text-gray-500 text-sm">Ежемесячный платёж, trade-in, онлайн-заявка MBFS</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0 font-orbitron text-sm">3</div>
+                            <div>
+                                <h4 class="font-bold mb-1">Резервирование и доставка</h4>
+                                <p class="text-gray-500 text-sm">Бронирование авто, финализация и доставка домой</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-3xl p-8 reveal">
+                    <form id="purchaseForm" onsubmit="handlePurchase(event)">
+                        <div class="space-y-6">
+                            <div>
+                                <label class="form-label">Интересующая модель</label>
+                                <select class="form-input custom-select" id="modelSelect" required>
+                                    <option value="">Выберите модель</option>
+                                </select>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="form-label">Имя</label>
+                                    <input type="text" class="form-input" placeholder="Иван" required>
+                                </div>
+                                <div>
+                                    <label class="form-label">Фамилия</label>
+                                    <input type="text" class="form-input" placeholder="Петров" required>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="form-label">Телефон</label>
+                                <input type="tel" class="form-input" placeholder="+7 (999) 000-00-00" required>
+                            </div>
+
+                            <div>
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-input" placeholder="email@example.com" required>
+                            </div>
+
+                            <div>
+                                <label class="form-label">Предпочтительный способ связи</label>
+                                <div class="flex gap-4 mt-2">
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="radio" name="contact" value="phone" class="accent-blue-500" checked>
+                                        <span class="text-sm text-gray-400">Телефон</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="radio" name="contact" value="whatsapp" class="accent-blue-500">
+                                        <span class="text-sm text-gray-400">WhatsApp</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="radio" name="contact" value="email" class="accent-blue-500">
+                                        <span class="text-sm text-gray-400">Email</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="form-label">Тип заявки</label>
+                                <select class="form-input custom-select" id="requestType">
+                                    <option value="purchase">Покупка</option>
+                                    <option value="testdrive">Тест-драйв</option>
+                                    <option value="credit">Кредит / Лизинг</option>
+                                    <option value="tradein">Trade-in</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="form-label">Комментарий</label>
+                                <textarea class="form-input" rows="3" placeholder="Особые пожелания, вопросы..."></textarea>
+                            </div>
+
+                            <button type="submit" class="w-full bg-white text-black py-4 rounded-xl font-orbitron text-sm tracking-wider hover:bg-gray-200 transition-all duration-300 flex items-center justify-center gap-3 group">
+                                <span>ОТПРАВИТЬ ЗАЯВКУ</span>
+                                <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                                </svg>
+                            </button>
+
+                            <p class="text-xs text-gray-600 text-center">
+                                Нажимая кнопку, вы соглашаетесь с политикой обработки персональных данных
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Test Drive Modal -->
+    <div id="bookingModal" class="booking-modal">
+        <div class="glass-card rounded-3xl p-8 max-w-lg w-full mx-4 relative">
+            <button onclick="closeBookingModal()" class="absolute top-4 right-4 text-gray-500 hover:text-white text-2xl">&times;</button>
+            <h3 class="font-orbitron text-2xl font-bold mb-2" id="modalTitle">Запись на тест-драйв</h3>
+            <p class="text-gray-400 text-sm mb-6" id="modalDesc">Заполните форму, и наш консультант свяжется с вами</p>
+
+            <form onsubmit="handleBooking(event)" class="space-y-4">
+                <div>
+                    <label class="form-label">Модель для теста</label>
+                    <select class="form-input custom-select" id="testModel" required>
+                        <option value="">Выберите модель</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="form-label">Имя</label>
+                        <input type="text" class="form-input" required>
+                    </div>
+                    <div>
+                        <label class="form-label">Телефон</label>
+                        <input type="tel" class="form-input" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="form-label">Удобное время</label>
+                    <input type="datetime-local" class="form-input" required>
+                </div>
+                <div>
+                    <label class="form-label">Адрес (для Test Drive at Home)</label>
+                    <input type="text" class="form-input" placeholder="Город, улица, дом">
+                </div>
+                <button type="submit" class="w-full bg-blue-500 text-white py-3 rounded-xl font-orbitron text-sm tracking-wider hover:bg-blue-600 transition">
+                    ЗАПИСАТЬСЯ
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3D Viewer Modal -->
+    <div id="viewerModal" class="viewer-modal">
+        <!-- UI Overlay Top -->
+        <div class="viewer-ui absolute top-0 left-0 w-full p-6 flex justify-between items-start z-10">
+            <div>
+                <h2 class="font-orbitron text-2xl font-bold text-white" id="viewerTitle">Model</h2>
+                <p class="text-gray-400 text-sm" id="viewerSubtitle">Interactive 3D View</p>
+            </div>
+            <button onclick="closeViewer()" class="text-white/70 hover:text-white text-4xl transition">&times;</button>
+        </div>
+
+        <!-- UI Overlay Bottom -->
+        <div class="viewer-ui absolute bottom-0 left-0 w-full p-6 z-10">
+            <div class="flex flex-wrap items-end justify-between gap-4 viewer-ui-bottom">
+                <div class="flex gap-3 flex-wrap">
+                    <button class="control-btn" onclick="resetCamera()">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        Сброс
+                    </button>
+                    <button class="control-btn" onclick="toggleAutoRotate()" id="rotateBtn">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        Автовращение
+                    </button>
+                    <button class="control-btn" onclick="toggleWireframe()" id="wireBtn">Каркас</button>
+                    <button class="control-btn" onclick="toggleLights()">Фары</button>
+                    <button class="control-btn" onclick="toggleExplode()">Разборка</button>
+                </div>
+
+                <div class="flex items-center gap-3 bg-black/50 backdrop-blur-xl rounded-xl p-3 border border-white/10">
+                    <span class="text-xs text-gray-400 mr-2">Цвет:</span>
+                    <div id="viewerColors" class="flex gap-2"></div>
+                </div>
+            </div>
+
+            <div class="mt-4 flex gap-4 text-xs text-gray-500 flex-wrap">
+                <span>🖱️ ЛКМ — вращение</span>
+                <span>🖱️ ПКМ — перемещение</span>
+                <span>🖱️ Колесо — масштаб</span>
+                <span>📱 Touch — поддержка</span>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div id="viewerLoading" class="absolute inset-0 flex flex-col items-center justify-center bg-black z-20">
+            <div class="loader-ring mb-4"></div>
+            <p class="font-orbitron text-sm tracking-wider text-gray-400">Загрузка 3D модели...</p>
+        </div>
+
+        <!-- Canvas -->
+        <canvas id="viewerCanvas"></canvas>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification">
+        <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0">
+                <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+            </div>
+            <div>
+                <h4 class="font-bold mb-1" id="notifTitle">Успешно!</h4>
+                <p class="text-gray-400 text-sm" id="notifText">Ваша заявка принята</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="relative z-10 border-t border-white/5 py-16 px-6 bg-black">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-4 gap-12 mb-12">
+                <div>
+                    <div class="font-orbitron text-xl font-bold mb-4">MERCEDES-BENZ</div>
+                    <p class="text-gray-500 text-sm">The Best or Nothing. С 1926 года создаём автомобили, которые определяют стандарты индустрии.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4 text-sm tracking-wider">МОДЕЛИ</h4>
+                    <ul class="space-y-2 text-sm text-gray-500">
+                        <li><a href="#models" class="hover:text-white transition">S-Class</a></li>
+                        <li><a href="#models" class="hover:text-white transition">EQS SUV</a></li>
+                        <li><a href="#models" class="hover:text-white transition">AMG GT</a></li>
+                        <li><a href="#models" class="hover:text-white transition">G-Class</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4 text-sm tracking-wider">ПОКУПКА</h4>
+                    <ul class="space-y-2 text-sm text-gray-500">
+                        <li><a href="#purchase" class="hover:text-white transition">Конфигуратор</a></li>
+                        <li><a href="#experience" class="hover:text-white transition">Тест-драйв</a></li>
+                        <li><a href="#purchase" class="hover:text-white transition">Кредитование</a></li>
+                        <li><a href="#purchase" class="hover:text-white transition">Trade-in</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4 text-sm tracking-wider">ТЕХНОЛОГИИ</h4>
+                    <ul class="space-y-2 text-sm text-gray-500">
+                        <li><a href="#technology" class="hover:text-white transition">MBUX Hyperscreen</a></li>
+                        <li><a href="#technology" class="hover:text-white transition">MB.OS</a></li>
+                        <li><a href="#technology" class="hover:text-white transition">MB.DRIVE</a></li>
+                        <li><a href="#technology" class="hover:text-white transition">EQ Technology</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-gray-600 text-xs">Данные: Mercedes-Benz USA Official | MB.OS Technology</p>
+                <p class="text-gray-600 text-xs">© 2026 Mercedes-Benz. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/models-data.js"></script>
+    <script src="js/three-viewer.js"></script>
+    <script src="js/forms.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

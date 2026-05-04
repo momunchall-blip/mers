@@ -1,0 +1,26 @@
+{
+  "name": "mercedes-benz-showroom-2026",
+  "version": "1.0.0",
+  "description": "Интерактивный шоурум Mercedes-Benz с 3D-просмотром и системой заявок",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx live-server --port=3000",
+    "build": "echo 'Static site - no build needed'",
+    "test": "echo 'No tests configured'"
+  },
+  "keywords": [
+    "mercedes-benz",
+    "showroom",
+    "3d",
+    "threejs",
+    "automotive",
+    "amg",
+    "maybach",
+    "eq"
+  ],
+  "author": "Mercedes-Benz Showroom Team",
+  "license": "MIT",
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  }
+}
